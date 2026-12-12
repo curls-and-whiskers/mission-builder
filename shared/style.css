@@ -1,0 +1,34 @@
+:root { --bg: #2f354b; --pink: #ea9ebf; --ink: #1b1f33; }
+* { box-sizing: border-box; }
+body {
+  margin: 0; min-height: 100vh; background: #1e2233; color: #fff;
+  font-family: Rubik, system-ui, sans-serif;
+  display: flex; flex-direction: column; align-items: center; gap: 28px; padding: 32px 16px;
+}
+header { width: 100%; max-width: 688px; margin-bottom: -10px; }
+h1 { font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 40px; line-height: 1.05; margin: 0 0 6px; }
+header p { margin: 0; color: #c8cbe0; font-size: 16px; }
+/* The card is drawn on a canvas at the exact size of the original screenshot (688 x 265). */
+#card { width: 100%; max-width: 688px; aspect-ratio: 688 / 265; display: block; border-radius: 4px; }
+form {
+  width: 100%; max-width: 688px; display: grid; gap: 14px;
+  background: #272c3f; padding: 20px; border-radius: 8px;
+}
+label { display: grid; gap: 6px; font-size: 14px; color: #c8cbe0; }
+input[type=text], textarea, select {
+  font: inherit; font-size: 16px; padding: 10px 12px; border-radius: 6px;
+  border: 1px solid #444b66; background: var(--bg); color: #fff;
+}
+textarea { resize: vertical; min-height: 60px; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.hearts button, .btn {
+  font: inherit; font-size: 15px; padding: 10px 14px; border-radius: 6px; cursor: pointer;
+  border: 1px solid #444b66; background: var(--bg); color: #fff; min-height: 44px;
+}
+.hearts button.on, .btn.primary { background: var(--pink); color: var(--ink); border-color: var(--pink); }
+.btn.primary { font-weight: 500; }
+input[type=file] { display: none; }
+#presetPreview { width: 56px; height: 56px; object-fit: cover; border-radius: 6px; flex: none; }
+#out p { margin: 4px 0 8px; font-size: 14px; color: #c8cbe0; }
+#out img { width: 100%; display: block; }
+[hidden] { display: none !important; }
