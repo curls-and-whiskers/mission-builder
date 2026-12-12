@@ -46,26 +46,25 @@
 <canvas id="card" width="1376" height="530"></canvas>
 
 <form id="form">
-  <label>Mission Title <input type="text" id="title" value="Pick up beer"></label>
-  <label>Name <input type="text" id="name" value="Hannah"></label>
-  <label>Mission Notes <textarea id="notes">The fridge won't fill itself.</textarea></label>
+  <label>Mission Title <input type="text" id="title" placeholder="e.g. Pick up beer"></label>
+  <label>Who's the mission for? <input type="text" id="name" placeholder="e.g. Hannah"></label>
+  <label>Mission Notes <textarea id="notes" placeholder="e.g. The fridge won't fill itself."></textarea></label>
   <div>
     <label>Hearts</label>
     <div class="row hearts" id="hearts">
-      <button type="button" data-n="1">1 ♥</button>
+      <button type="button" data-n="1" class="on">1 ♥</button>
       <button type="button" data-n="2">2 ♥</button>
-      <button type="button" data-n="3" class="on">3 ♥</button>
+      <button type="button" data-n="3">3 ♥</button>
     </div>
   </div>
   <div>
     <label>Icon</label>
     <div class="row">
       <button type="button" class="btn" id="uploadBtn">Upload photo</button>
-      <button type="button" class="btn" id="clearBtn">Use first letter</button>
       <input type="file" id="file" accept="image/*">
     </div>
   </div>
-  <label>Or choose a photo
+  <label>Or choose a VIP photo
     <div class="row">
       <select id="preset" style="flex:1"></select>
       <img id="presetPreview" alt="" hidden>
@@ -99,7 +98,7 @@ const HEART = new Path2D('M12 21.5 10.3 20C4.2 14.5 0 10.7 0 6.2 0 2.7 2.7 0 6.2
 
 const $ = id => document.getElementById(id);
 const canvas = $('card'), ctx = canvas.getContext('2d');
-let hearts = 3, photo = null, photoImg = null, pngFile = null;
+let hearts = 1, photo = null, photoImg = null, pngFile = null;
 
 // Shrink a font until the text fits the given width.
 function fit(text, weight, size, family, maxW, min = 12) {
@@ -117,8 +116,8 @@ async function loadFonts() {
 }
 
 function draw() {
-  const title = ($('title').value || 'Mission title').toUpperCase();
-  const name = $('name').value.trim() || 'Someone';
+  const title = $('title').value.trim().toUpperCase();
+  const name = $('name').value.trim();
   const notes = $('notes').value.replace(/\s*\n\s*/g, ' ');
 
   ctx.setTransform(S, 0, 0, S, 0, 0);
@@ -136,7 +135,7 @@ function draw() {
   if (photoImg) {
     const s = Math.min(photoImg.naturalWidth, photoImg.naturalHeight);
     ctx.drawImage(photoImg, (photoImg.naturalWidth - s) / 2, (photoImg.naturalHeight - s) / 2, s, s, AX, AY, A, A);
-  } else {
+  } else if (name) {
     ctx.fillStyle = C.ink; ctx.font = '700 30px "Barlow Condensed"'; ctx.textAlign = 'center';
     ctx.fillText(name[0].toUpperCase(), AX + A / 2, AY + A / 2 + 11);
     ctx.textAlign = 'left';
@@ -156,7 +155,7 @@ function draw() {
     x += 32;
   }
   ctx.fillStyle = C.white; x += 8;
-  const line = `${name} will appreciate this`;
+  const line = `${name || 'Someone'} will appreciate this`;
   fit(line, 400, 25, 'Rubik', W - x - PAD);
   ctx.fillText(line, x, y + 9);
 
@@ -196,10 +195,12 @@ $('hearts').addEventListener('click', e => {
   draw();
 });
 
-$('preset').innerHTML = '<option value="">— Select a photo —</option>' +
+$('preset').innerHTML = '<option value="">None</option>' +
   PRESET_PHOTOS.map(p => `<option value="${p.src}">${p.label}</option>`).join('');
 $('preset').addEventListener('change', e => {
   const src = e.target.value;
+  if (src === 'upload') return;
+  $('preset').querySelector('[value=upload]')?.remove();
   $('presetPreview').hidden = !src; if (src) $('presetPreview').src = src;
   $('file').value = '';
   setPhoto(src || null);
@@ -209,11 +210,14 @@ $('uploadBtn').onclick = () => $('file').click();
 $('file').onchange = e => {
   const f = e.target.files[0]; if (!f) return;
   const r = new FileReader();
-  r.onload = () => { $('preset').value = ''; $('presetPreview').hidden = true; setPhoto(r.result); };
+  r.onload = () => {
+    let opt = $('preset').querySelector('[value=upload]');
+    if (!opt) { opt = new Option('Uploaded photo', 'upload'); $('preset').add(opt, 1); }
+    $('preset').value = 'upload';
+    $('presetPreview').src = r.result; $('presetPreview').hidden = false;
+    setPhoto(r.result);
+  };
   r.readAsDataURL(f);
-};
-$('clearBtn').onclick = () => {
-  $('file').value = ''; $('preset').value = ''; $('presetPreview').hidden = true; setPhoto(null);
 };
 
 const canShareFiles = () => {
