@@ -57,20 +57,20 @@
       <button type="button" data-n="3">3 ♥</button>
     </div>
   </div>
-  <div>
-    <label>Icon</label>
-    <div class="row">
-      <button type="button" class="btn" id="uploadBtn">Upload photo</button>
-      <input type="file" id="file" accept="image/*">
-    </div>
-  </div>
-  <label>Or choose a VIP photo
+  <label>Select a VIP photo
     <div class="row">
       <select id="preset" style="flex:1"></select>
       <img id="presetPreview" alt="" hidden>
     </div>
   </label>
-  <div class="row"><button type="button" class="btn primary" id="download">Download PNG</button></div>
+  <div>
+    <label>Or upload a photo</label>
+    <div class="row">
+      <button type="button" class="btn" id="uploadBtn">Upload photo</button>
+      <input type="file" id="file" accept="image/*">
+    </div>
+  </div>
+  <div class="row"><button type="button" class="btn primary" id="download">Download full resolution image</button></div>
   <div id="out" hidden>
     <p>Long-press (or right-click) the image to save it.</p>
     <img id="outImg" alt="Mission card">
@@ -85,10 +85,14 @@ const PRESET_PHOTOS = [
   { label: 'Amber', src: 'photos/photo-3.jpg' },
   { label: 'Avery', src: 'photos/photo-6.jpg' },
   { label: 'Cassidy', src: 'photos/photo-4.jpg' },
+  { label: 'Hannah', src: 'photos/photo-8.jpg' },
   { label: 'Lily', src: 'photos/photo-2.jpg' },
-  { label: 'Sisters', src: 'photos/photo-1.jpg' },
+  { label: 'Sisters', src: 'photos/photo-1.png' },
+  { label: 'Tired Hannah', src: 'photos/photo-7.jpg' },
   { label: 'Tori', src: 'photos/photo-5.jpg' },
 ];
+// The dropdown is sorted A–Z automatically, except these, which always go last in this order:
+const PINNED_LAST = ['Sisters', 'Tired Hannah'];
 
 const W = 688, H = 265, S = 2;           // original screenshot size, drawn at 2x
 const PAD = 24, AX = 24, AY = 66, A = 72; // padding and icon square
@@ -195,7 +199,11 @@ $('hearts').addEventListener('click', e => {
 });
 
 $('preset').innerHTML = '<option value="">None</option>' +
-  PRESET_PHOTOS.map(p => `<option value="${p.src}">${p.label}</option>`).join('');
+  [...PRESET_PHOTOS].sort((a, b) => {
+    const pa = PINNED_LAST.indexOf(a.label), pb = PINNED_LAST.indexOf(b.label);
+    if (pa !== pb) return pa - pb; // -1 (not pinned) sorts before pinned ones
+    return a.label.localeCompare(b.label);
+  }).map(p => `<option value="${p.src}">${p.label}</option>`).join('');
 $('preset').addEventListener('change', e => {
   const src = e.target.value;
   if (src === 'upload') return;
@@ -223,7 +231,6 @@ const canShareFiles = () => {
   try { return !!navigator.canShare && navigator.canShare({ files: [new File([''], 'x.png', { type: 'image/png' })] }); }
   catch { return false; }
 };
-if (canShareFiles()) $('download').textContent = 'Save / Share image';
 
 $('download').onclick = async () => {
   const file = pngFile || await new Promise(r => canvas.toBlob(b => r(new File([b], 'mission.png', { type: 'image/png' }))));
