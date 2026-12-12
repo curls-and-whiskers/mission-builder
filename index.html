@@ -63,6 +63,7 @@
       <button type="button" data-n="1" class="on">1 ♥</button>
       <button type="button" data-n="2">2 ♥</button>
       <button type="button" data-n="3">3 ♥</button>
+      <button type="button" data-n="fire" aria-label="Flaming heart"><img src="img/flame-heart.png" alt="" style="height:20px;vertical-align:middle"></button>
     </div>
   </div>
   <label>Select a VIP photo
@@ -108,6 +109,9 @@ const C = { bg: '#2f354b', pink: '#ea9ebf', heart: '#e173a3', ink: '#1b1f33', wh
 const HEART = new Path2D('M12 21.5 10.3 20C4.2 14.5 0 10.7 0 6.2 0 2.7 2.7 0 6.2 0c2 0 3.8.9 5.8 3 2-2.1 3.8-3 5.8-3C21.3 0 24 2.7 24 6.2c0 4.5-4.2 8.3-10.3 13.8z');
 
 const $ = id => document.getElementById(id);
+const flameImg = new Image();
+flameImg.onload = () => draw();
+flameImg.src = 'img/flame-heart.png';
 const canvas = $('card'), ctx = canvas.getContext('2d');
 let hearts = 1, photo = null, photoImg = null, pngFile = null;
 
@@ -161,7 +165,10 @@ function draw() {
   // + hearts and "<name> will appreciate this"
   let x = PAD; const y = 178;
   ctx.fillStyle = C.heart; ctx.font = '500 18px Rubik'; ctx.fillText('+', x, y + 6); x += 14;
-  for (let i = 0; i < hearts; i++) {
+  if (hearts === 'fire') {
+    if (flameImg.complete && flameImg.naturalWidth) ctx.drawImage(flameImg, x, y - 14, 31, 30);
+    x += 37;
+  } else for (let i = 0; i < hearts; i++) {
     ctx.save(); ctx.translate(x, y - 11); ctx.scale(26 / 24, 24 / 22); ctx.fill(HEART); ctx.restore();
     x += 32;
   }
@@ -201,7 +208,7 @@ $('form').addEventListener('submit', e => e.preventDefault());
 
 $('hearts').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
-  hearts = +b.dataset.n;
+  hearts = b.dataset.n === 'fire' ? 'fire' : +b.dataset.n;
   [...$('hearts').children].forEach(x => x.classList.toggle('on', x === b));
   draw();
 });
