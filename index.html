@@ -127,9 +127,9 @@ async function loadFonts() {
 }
 
 function draw() {
-  const title = $('title').value.trim().toUpperCase();
+  const title = ($('title').value.trim() || 'Pick up beer').toUpperCase(); // example until filled in
   const name = $('name').value.trim();
-  const notes = $('notes').value.replace(/\s*\n\s*/g, ' ');
+  const notes = ($('notes').value.trim() || "The fridge won't fill itself.").replace(/\s*\n\s*/g, ' ');
 
   ctx.setTransform(S, 0, 0, S, 0, 0);
   ctx.fillStyle = C.bg; ctx.fillRect(0, 0, W, H);
