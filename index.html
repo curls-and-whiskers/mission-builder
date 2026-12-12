@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mission Card Maker</title>
+<title>Mission Builder</title>
 <meta name="claude:search" content="A maker for small mission cards: type a mission title, a name, notes and pick one to three hearts, and the card updates live in a dark navy and pink style. The icon shows the name's first letter, an uploaded photo, or a photo picked from a dropdown. The finished card can be saved or shared as a PNG image.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,6 +16,9 @@
     font-family: Rubik, system-ui, sans-serif;
     display: flex; flex-direction: column; align-items: center; gap: 28px; padding: 32px 16px;
   }
+  header { width: 100%; max-width: 688px; margin-bottom: -10px; }
+  h1 { font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 40px; line-height: 1.05; margin: 0 0 6px; }
+  header p { margin: 0; color: #c8cbe0; font-size: 16px; }
   /* The card is drawn on a canvas at the exact size of the original screenshot (688 x 265). */
   #card { width: 100%; max-width: 688px; aspect-ratio: 688 / 265; display: block; border-radius: 4px; }
   form {
@@ -42,6 +45,11 @@
 </style>
 </head>
 <body>
+
+<header>
+  <h1>Mission Builder</h1>
+  <p>Fill in the fields to generate a mission.</p>
+</header>
 
 <canvas id="card" width="1376" height="530"></canvas>
 
