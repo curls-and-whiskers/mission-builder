@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mission Card Maker</title>
+<meta name="claude:search" content="A maker for small mission cards: type a mission title, a name, notes and pick one to three hearts, and the card updates live in a dark navy and pink style. The icon shows the name's first letter or an uploaded photo. The finished card can be saved or shared as a PNG image.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Rubik:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #2f354b;
+    --pink: #ea9ebf;
+    --heart: #e173a3;
+    --ink: #1b1f33;
+    --white: #ffffff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; background: #1e2233; color: #fff;
+    font-family: Rubik, system-ui, sans-serif;
+    display: flex; flex-direction: column; align-items: center; gap: 28px; padding: 32px 16px;
+  }
+  /* ---------- Card ---------- */
+  .card {
+    width: 100%; max-width: 688px; background: var(--bg);
+    padding: 28px 24px 26px; border-radius: 4px;
+  }
+  .label {
+    font-family: "Barlow Condensed", sans-serif; font-weight: 700;
+    color: var(--pink); font-size: 20px; letter-spacing: 0.12em;
+    text-transform: uppercase; margin-bottom: 14px;
+  }
+  .head { display: flex; align-items: center; gap: 22px; margin-bottom: 18px; }
+  .avatar {
+    width: 72px; height: 72px; flex: none; background: var(--pink);
+    display: flex; align-items: center; justify-content: center;
+    font-family: "Barlow Condensed", sans-serif; font-weight: 700;
+    font-size: 30px; color: var(--ink); overflow: hidden;
+  }
+  .avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .title {
+    font-family: "Barlow Condensed", sans-serif; font-weight: 700;
+    font-size: 46px; line-height: 1; text-transform: uppercase; letter-spacing: 0.01em;
+  }
+  .reward { display: flex; align-items: center; gap: 6px; font-size: 25px; margin-bottom: 14px; }
+  .reward .plus { color: var(--heart); font-weight: 500; font-size: 18px; margin-right: -2px; }
+  .reward svg { width: 26px; height: 24px; fill: var(--heart); }
+  .reward .text { margin-left: 8px; }
+  .notes { font-size: 25px; line-height: 1.3; }
+
+  /* ---------- Form ---------- */
+  form {
+    width: 100%; max-width: 688px; display: grid; gap: 14px;
+    background: #272c3f; padding: 20px; border-radius: 8px;
+  }
+  label { display: grid; gap: 6px; font-size: 14px; color: #c8cbe0; }
+  input[type=text], textarea {
+    font: inherit; font-size: 16px; padding: 10px 12px; border-radius: 6px;
+    border: 1px solid #444b66; background: var(--bg); color: #fff;
+  }
+  textarea { resize: vertical; min-height: 60px; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .hearts button, .btn {
+    font: inherit; font-size: 15px; padding: 8px 14px; border-radius: 6px; cursor: pointer;
+    border: 1px solid #444b66; background: var(--bg); color: #fff;
+  }
+  .hearts button.on { background: var(--pink); color: var(--ink); border-color: var(--pink); }
+  .btn.primary { background: var(--pink); color: var(--ink); border-color: var(--pink); font-weight: 500; }
+  input[type=file] { display: none; }
+</style>
+</head>
+<body>
+
+<div class="card" id="card">
+  <div class="label" id="cLabel"></div>
+  <div class="head">
+    <div class="avatar" id="cAvatar"></div>
+    <div class="title" id="cTitle"></div>
+  </div>
+  <div class="reward">
+    <span class="plus">+</span>
+    <span id="cHearts"></span>
+    <span class="text" id="cName"></span>
+  </div>
+  <div class="notes" id="cNotes"></div>
+</div>
+
+<form id="form" onsubmit="return false">
+  <label>Mission Title <input type="text" id="title" value="Pick up beer"></label>
+  <label>Name <input type="text" id="name" value="Hannah"></label>
+  <label>Mission Notes <textarea id="notes">The fridge won't fill itself.</textarea></label>
+  <div>
+    <label>Hearts</label>
+    <div class="row hearts" id="hearts">
+      <button type="button" data-n="1">1 ♥</button>
+      <button type="button" data-n="2">2 ♥</button>
+      <button type="button" data-n="3" class="on">3 ♥</button>
+    </div>
+  </div>
+  <div>
+    <label>Icon</label>
+    <div class="row">
+      <button type="button" class="btn" id="uploadBtn">Upload photo</button>
+      <button type="button" class="btn" id="clearBtn">Use first letter</button>
+      <input type="file" id="file" accept="image/*">
+    </div>
+  </div>
+  <div class="row"><button type="button" class="btn primary" id="download">Download PNG</button></div>
+  <div id="out" hidden>
+    <p style="margin:4px 0 8px;font-size:14px;color:#c8cbe0">Long-press (or right-click) the image to save it.</p>
+    <img id="outImg" alt="Mission card" style="width:100%;display:block">
+  </div>
+</form>
+
+<script>
+const $ = id => document.getElementById(id);
+const HEART = '<svg viewBox="0 0 24 22"><path d="M12 21.5 10.3 20C4.2 14.5 0 10.7 0 6.2 0 2.7 2.7 0 6.2 0c2 0 3.8.9 5.8 3 2-2.1 3.8-3 5.8-3C21.3 0 24 2.7 24 6.2c0 4.5-4.2 8.3-10.3 13.8z"/></svg>';
+let hearts = 3, photo = null;
+
+function render() {
+  const title = $('title').value || 'Mission title';
+  const name = $('name').value.trim() || 'Someone';
+  $('cLabel').textContent = title;
+  $('cTitle').textContent = title;
+  $('cName').textContent = `${name} will appreciate this`;
+  $('cNotes').textContent = $('notes').value;
+  $('cHearts').innerHTML = HEART.repeat(hearts);
+  $('cHearts').style.display = 'flex';
+  $('cHearts').style.gap = '6px';
+  $('cAvatar').innerHTML = photo ? `<img src="${photo}" alt="">` : '';
+  if (!photo) $('cAvatar').textContent = name[0].toUpperCase();
+  refreshPng();
+}
+
+['title', 'name', 'notes'].forEach(id => $(id).addEventListener('input', render));
+$('hearts').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  hearts = +b.dataset.n;
+  [...$('hearts').children].forEach(x => x.classList.toggle('on', x === b));
+  render();
+});
+$('uploadBtn').onclick = () => $('file').click();
+$('file').onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => { photo = r.result; render(); };
+  r.readAsDataURL(f);
+};
+$('clearBtn').onclick = () => { photo = null; $('file').value = ''; render(); };
+
+// ---------- PNG export (draws the card onto a canvas) ----------
+async function drawCard() {
+  await document.fonts.ready;
+  const S = 2, W = 688, pad = 24;
+  const title = $('title').value || 'Mission title';
+  const name = $('name').value.trim() || 'Someone';
+  const notes = $('notes').value;
+  const c = document.createElement('canvas');
+  const ctx = c.getContext('2d');
+
+  // wrap notes text
+  ctx.font = '400 25px Rubik';
+  const lines = [];
+  notes.split('\n').forEach(par => {
+    let line = '';
+    par.split(' ').forEach(w => {
+      const t = line ? line + ' ' + w : w;
+      if (ctx.measureText(t).width > W - pad * 2 && line) { lines.push(line); line = w; } else line = t;
+    });
+    lines.push(line);
+  });
+  const H = 214 + lines.length * 33 + 20;
+  c.width = W * S; c.height = H * S; ctx.scale(S, S);
+
+  ctx.fillStyle = '#2f354b'; ctx.fillRect(0, 0, W, H);
+  ctx.textBaseline = 'alphabetic';
+
+  // label
+  ctx.fillStyle = '#ea9ebf'; ctx.font = '700 20px "Barlow Condensed"';
+  ctx.letterSpacing = '2.4px';
+  ctx.fillText(title.toUpperCase(), pad, 48);
+  ctx.letterSpacing = '0px';
+
+  // avatar
+  const ax = pad, ay = 66, A = 72;
+  ctx.fillStyle = '#ea9ebf'; ctx.fillRect(ax, ay, A, A);
+  if (photo) {
+    const img = new Image(); img.src = photo; await img.decode();
+    const s = Math.min(img.width, img.height);
+    ctx.drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, ax, ay, A, A);
+  } else {
+    ctx.fillStyle = '#1b1f33'; ctx.font = '700 30px "Barlow Condensed"';
+    ctx.textAlign = 'center'; ctx.fillText(name[0].toUpperCase(), ax + A / 2, ay + A / 2 + 11);
+    ctx.textAlign = 'left';
+  }
+
+  // title
+  ctx.fillStyle = '#fff'; ctx.font = '700 46px "Barlow Condensed"';
+  ctx.fillText(title.toUpperCase(), ax + A + 22, ay + A / 2 + 16);
+
+  // reward row
+  let x = pad, y = 178;
+  ctx.fillStyle = '#e173a3'; ctx.font = '500 18px Rubik'; ctx.fillText('+', x, y + 6); x += 14;
+  const heart = new Path2D('M12 21.5 10.3 20C4.2 14.5 0 10.7 0 6.2 0 2.7 2.7 0 6.2 0c2 0 3.8.9 5.8 3 2-2.1 3.8-3 5.8-3C21.3 0 24 2.7 24 6.2c0 4.5-4.2 8.3-10.3 13.8z');
+  for (let i = 0; i < hearts; i++) {
+    ctx.save(); ctx.translate(x, y - 11); ctx.scale(26 / 24, 24 / 22); ctx.fill(heart); ctx.restore();
+    x += 32;
+  }
+  ctx.fillStyle = '#fff'; ctx.font = '400 25px Rubik';
+  ctx.fillText(`${name} will appreciate this`, x + 8, y + 9);
+
+  // notes
+  lines.forEach((l, i) => ctx.fillText(l, pad, 240 + i * 33));
+
+  const blob = await new Promise(r => c.toBlob(r, 'image/png'));
+  const fname = (title.replace(/[^a-z0-9]+/gi, '-').toLowerCase() || 'mission') + '.png';
+  return new File([blob], fname, { type: 'image/png' });
+}
+
+// Pre-render the image after every change, so the share sheet can open
+// right on tap (phones block sharing if the tap was too long ago).
+let pngFile = null, timer;
+function refreshPng() {
+  pngFile = null; clearTimeout(timer); $('out').hidden = true;
+  timer = setTimeout(async () => { pngFile = await drawCard(); }, 250);
+}
+const canShareFiles = () => {
+  try { return !!navigator.canShare && navigator.canShare({ files: [new File([''], 'x.png', { type: 'image/png' })] }); }
+  catch { return false; }
+};
+if (canShareFiles()) $('download').textContent = 'Save / Share image';
+
+$('download').onclick = async () => {
+  const file = pngFile || await drawCard();
+  if (canShareFiles()) {
+    try { await navigator.share({ files: [file] }); return; }
+    catch (e) { if (e.name === 'AbortError') return; }
+  }
+  const url = URL.createObjectURL(file);
+  try {
+    const a = document.createElement('a');
+    a.download = file.name; a.href = url; a.click();
+  } catch {}
+  // Always show the image too: some browsers and embedded viewers block downloads.
+  $('outImg').src = url; $('out').hidden = false;
+  $('out').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+};
+
+render();
+</script>
+</body>
+</html>
