@@ -69,6 +69,14 @@
   .hearts button.on { background: var(--pink); color: var(--ink); border-color: var(--pink); }
   .btn.primary { background: var(--pink); color: var(--ink); border-color: var(--pink); font-weight: 500; }
   input[type=file] { display: none; }
+  .presets { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+  .presets button {
+    width: 56px; height: 56px; padding: 0; border: 2px solid transparent; border-radius: 6px;
+    background: none; cursor: pointer; overflow: hidden;
+  }
+  .presets button.on { border-color: #fff; }
+  .presets img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .sub { font-size: 14px; color: #c8cbe0; margin-top: 12px; }
 </style>
 </head>
 <body>
@@ -106,6 +114,8 @@
       <button type="button" class="btn" id="clearBtn">Use first letter</button>
       <input type="file" id="file" accept="image/*">
     </div>
+    <div class="sub">Or select a photo</div>
+    <div class="presets" id="presets"></div>
   </div>
   <div class="row"><button type="button" class="btn primary" id="download">Download PNG</button></div>
   <div id="out" hidden>
@@ -115,6 +125,13 @@
 </form>
 
 <script>
+// ---- Preset photos: add image files to the photos/ folder and list them here ----
+const PRESET_PHOTOS = [
+  'photos/girl.png',
+  'photos/boy.png',
+  'photos/cat.png',
+];
+
 const $ = id => document.getElementById(id);
 const HEART = '<svg viewBox="0 0 24 22"><path d="M12 21.5 10.3 20C4.2 14.5 0 10.7 0 6.2 0 2.7 2.7 0 6.2 0c2 0 3.8.9 5.8 3 2-2.1 3.8-3 5.8-3C21.3 0 24 2.7 24 6.2c0 4.5-4.2 8.3-10.3 13.8z"/></svg>';
 let hearts = 3, photo = null;
@@ -131,6 +148,7 @@ function render() {
   $('cHearts').style.gap = '6px';
   $('cAvatar').innerHTML = photo ? `<img src="${photo}" alt="">` : '';
   if (!photo) $('cAvatar').textContent = name[0].toUpperCase();
+  [...$('presets').children].forEach(b => b.classList.toggle('on', b.dataset.src === photo));
   refreshPng();
 }
 
@@ -149,6 +167,13 @@ $('file').onchange = e => {
   r.readAsDataURL(f);
 };
 $('clearBtn').onclick = () => { photo = null; $('file').value = ''; render(); };
+
+$('presets').innerHTML = PRESET_PHOTOS.map(src =>
+  `<button type="button" data-src="${src}" aria-label="Use this photo"><img src="${src}" alt=""></button>`).join('');
+$('presets').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  photo = b.dataset.src; $('file').value = ''; render();
+});
 
 // ---------- PNG export (draws the card onto a canvas) ----------
 async function drawCard() {
