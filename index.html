@@ -4,98 +4,48 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mission Card Maker</title>
-<meta name="claude:search" content="A maker for small mission cards: type a mission title, a name, notes and pick one to three hearts, and the card updates live in a dark navy and pink style. The icon shows the name's first letter or an uploaded photo. The finished card can be saved or shared as a PNG image.">
+<meta name="claude:search" content="A maker for small mission cards: type a mission title, a name, notes and pick one to three hearts, and the card updates live in a dark navy and pink style. The icon shows the name's first letter, an uploaded photo, or a photo picked from a dropdown. The finished card can be saved or shared as a PNG image.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Rubik:wght@400;500&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --bg: #2f354b;
-    --pink: #ea9ebf;
-    --heart: #e173a3;
-    --ink: #1b1f33;
-    --white: #ffffff;
-  }
+  :root { --bg: #2f354b; --pink: #ea9ebf; --ink: #1b1f33; }
   * { box-sizing: border-box; }
   body {
     margin: 0; min-height: 100vh; background: #1e2233; color: #fff;
     font-family: Rubik, system-ui, sans-serif;
     display: flex; flex-direction: column; align-items: center; gap: 28px; padding: 32px 16px;
   }
-  /* ---------- Card ---------- */
-  .card {
-    width: 100%; max-width: 688px; background: var(--bg);
-    padding: 28px 24px 26px; border-radius: 4px;
-  }
-  .label {
-    font-family: "Barlow Condensed", sans-serif; font-weight: 700;
-    color: var(--pink); font-size: 20px; letter-spacing: 0.12em;
-    text-transform: uppercase; margin-bottom: 14px;
-  }
-  .head { display: flex; align-items: center; gap: 22px; margin-bottom: 18px; }
-  .avatar {
-    width: 72px; height: 72px; flex: none; background: var(--pink);
-    display: flex; align-items: center; justify-content: center;
-    font-family: "Barlow Condensed", sans-serif; font-weight: 700;
-    font-size: 30px; color: var(--ink); overflow: hidden;
-  }
-  .avatar img { width: 100%; height: 100%; object-fit: cover; }
-  .title {
-    font-family: "Barlow Condensed", sans-serif; font-weight: 700;
-    font-size: 46px; line-height: 1; text-transform: uppercase; letter-spacing: 0.01em;
-  }
-  .reward { display: flex; align-items: center; gap: 6px; font-size: 25px; margin-bottom: 14px; }
-  .reward .plus { color: var(--heart); font-weight: 500; font-size: 18px; margin-right: -2px; }
-  .reward svg { width: 26px; height: 24px; fill: var(--heart); }
-  .reward .text { margin-left: 8px; }
-  .notes { font-size: 25px; line-height: 1.3; }
-
-  /* ---------- Form ---------- */
+  /* The card is drawn on a canvas at the exact size of the original screenshot (688 x 265). */
+  #card { width: 100%; max-width: 688px; aspect-ratio: 688 / 265; display: block; border-radius: 4px; }
   form {
     width: 100%; max-width: 688px; display: grid; gap: 14px;
     background: #272c3f; padding: 20px; border-radius: 8px;
   }
   label { display: grid; gap: 6px; font-size: 14px; color: #c8cbe0; }
-  input[type=text], textarea {
+  input[type=text], textarea, select {
     font: inherit; font-size: 16px; padding: 10px 12px; border-radius: 6px;
     border: 1px solid #444b66; background: var(--bg); color: #fff;
   }
   textarea { resize: vertical; min-height: 60px; }
   .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
   .hearts button, .btn {
-    font: inherit; font-size: 15px; padding: 8px 14px; border-radius: 6px; cursor: pointer;
-    border: 1px solid #444b66; background: var(--bg); color: #fff;
+    font: inherit; font-size: 15px; padding: 10px 14px; border-radius: 6px; cursor: pointer;
+    border: 1px solid #444b66; background: var(--bg); color: #fff; min-height: 44px;
   }
-  .hearts button.on { background: var(--pink); color: var(--ink); border-color: var(--pink); }
-  .btn.primary { background: var(--pink); color: var(--ink); border-color: var(--pink); font-weight: 500; }
+  .hearts button.on, .btn.primary { background: var(--pink); color: var(--ink); border-color: var(--pink); }
+  .btn.primary { font-weight: 500; }
   input[type=file] { display: none; }
-  .presets { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
-  .presets button {
-    width: 56px; height: 56px; padding: 0; border: 2px solid transparent; border-radius: 6px;
-    background: none; cursor: pointer; overflow: hidden;
-  }
-  .presets button.on { border-color: #fff; }
-  .presets img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .sub { font-size: 14px; color: #c8cbe0; margin-top: 12px; }
+  #presetPreview { width: 56px; height: 56px; object-fit: cover; border-radius: 6px; flex: none; }
+  #out p { margin: 4px 0 8px; font-size: 14px; color: #c8cbe0; }
+  #out img { width: 100%; display: block; }
 </style>
 </head>
 <body>
 
-<div class="card" id="card">
-  <div class="label" id="cLabel"></div>
-  <div class="head">
-    <div class="avatar" id="cAvatar"></div>
-    <div class="title" id="cTitle"></div>
-  </div>
-  <div class="reward">
-    <span class="plus">+</span>
-    <span id="cHearts"></span>
-    <span class="text" id="cName"></span>
-  </div>
-  <div class="notes" id="cNotes"></div>
-</div>
+<canvas id="card" width="1376" height="530"></canvas>
 
-<form id="form" onsubmit="return false">
+<form id="form">
   <label>Mission Title <input type="text" id="title" value="Pick up beer"></label>
   <label>Name <input type="text" id="name" value="Hannah"></label>
   <label>Mission Notes <textarea id="notes">The fridge won't fill itself.</textarea></label>
@@ -114,143 +64,158 @@
       <button type="button" class="btn" id="clearBtn">Use first letter</button>
       <input type="file" id="file" accept="image/*">
     </div>
-    <div class="sub">Or select a photo</div>
-    <div class="presets" id="presets"></div>
   </div>
+  <label>Or choose a photo
+    <div class="row">
+      <select id="preset" style="flex:1"></select>
+      <img id="presetPreview" alt="" hidden>
+    </div>
+  </label>
   <div class="row"><button type="button" class="btn primary" id="download">Download PNG</button></div>
   <div id="out" hidden>
-    <p style="margin:4px 0 8px;font-size:14px;color:#c8cbe0">Long-press (or right-click) the image to save it.</p>
-    <img id="outImg" alt="Mission card" style="width:100%;display:block">
+    <p>Long-press (or right-click) the image to save it.</p>
+    <img id="outImg" alt="Mission card">
   </div>
 </form>
 
 <script>
+{
 // ---- Preset photos: add image files to the photos/ folder and list them here ----
+// label = what shows in the dropdown
 const PRESET_PHOTOS = [
-  'photos/girl.png',
-  'photos/boy.png',
-  'photos/cat.png',
+  { label: 'Photo 1', src: 'photos/photo-1.jpg' },
+  { label: 'Photo 2', src: 'photos/photo-2.jpg' },
+  { label: 'Photo 3', src: 'photos/photo-3.jpg' },
+  { label: 'Photo 4', src: 'photos/photo-4.jpg' },
+  { label: 'Photo 5', src: 'photos/photo-5.jpg' },
+  { label: 'Photo 6', src: 'photos/photo-6.jpg' },
+  { label: 'Photo 7', src: 'photos/photo-7.jpg' },
 ];
 
-const $ = id => document.getElementById(id);
-const HEART = '<svg viewBox="0 0 24 22"><path d="M12 21.5 10.3 20C4.2 14.5 0 10.7 0 6.2 0 2.7 2.7 0 6.2 0c2 0 3.8.9 5.8 3 2-2.1 3.8-3 5.8-3C21.3 0 24 2.7 24 6.2c0 4.5-4.2 8.3-10.3 13.8z"/></svg>';
-let hearts = 3, photo = null;
+const W = 688, H = 265, S = 2;           // original screenshot size, drawn at 2x
+const PAD = 24, AX = 24, AY = 66, A = 72; // padding and icon square
+const C = { bg: '#2f354b', pink: '#ea9ebf', heart: '#e173a3', ink: '#1b1f33', white: '#ffffff' };
+const HEART = new Path2D('M12 21.5 10.3 20C4.2 14.5 0 10.7 0 6.2 0 2.7 2.7 0 6.2 0c2 0 3.8.9 5.8 3 2-2.1 3.8-3 5.8-3C21.3 0 24 2.7 24 6.2c0 4.5-4.2 8.3-10.3 13.8z');
 
-function render() {
-  const title = $('title').value || 'Mission title';
+const $ = id => document.getElementById(id);
+const canvas = $('card'), ctx = canvas.getContext('2d');
+let hearts = 3, photo = null, photoImg = null, pngFile = null;
+
+// Shrink a font until the text fits the given width.
+function fit(text, weight, size, family, maxW, min = 12) {
+  let s = size;
+  do { ctx.font = `${weight} ${s}px ${family}`; } while (ctx.measureText(text).width > maxW && --s > min);
+  return s;
+}
+
+async function loadFonts() {
+  await Promise.all([
+    document.fonts.load('700 46px "Barlow Condensed"'),
+    document.fonts.load('400 25px Rubik'),
+    document.fonts.load('500 18px Rubik'),
+  ]).catch(() => {});
+}
+
+function draw() {
+  const title = ($('title').value || 'Mission title').toUpperCase();
   const name = $('name').value.trim() || 'Someone';
-  $('cLabel').textContent = title;
-  $('cTitle').textContent = title;
-  $('cName').textContent = `${name} will appreciate this`;
-  $('cNotes').textContent = $('notes').value;
-  $('cHearts').innerHTML = HEART.repeat(hearts);
-  $('cHearts').style.display = 'flex';
-  $('cHearts').style.gap = '6px';
-  $('cAvatar').innerHTML = photo ? `<img src="${photo}" alt="">` : '';
-  if (!photo) $('cAvatar').textContent = name[0].toUpperCase();
-  [...$('presets').children].forEach(b => b.classList.toggle('on', b.dataset.src === photo));
+  const notes = $('notes').value.replace(/\s*\n\s*/g, ' ');
+
+  ctx.setTransform(S, 0, 0, S, 0, 0);
+  ctx.fillStyle = C.bg; ctx.fillRect(0, 0, W, H);
+  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+
+  // small pink label
+  ctx.fillStyle = C.pink; ctx.letterSpacing = '2.4px';
+  fit(title, 700, 20, '"Barlow Condensed"', W - PAD * 2);
+  ctx.fillText(title, PAD, 48);
+  ctx.letterSpacing = '0px';
+
+  // icon square
+  ctx.fillStyle = C.pink; ctx.fillRect(AX, AY, A, A);
+  if (photoImg) {
+    const s = Math.min(photoImg.naturalWidth, photoImg.naturalHeight);
+    ctx.drawImage(photoImg, (photoImg.naturalWidth - s) / 2, (photoImg.naturalHeight - s) / 2, s, s, AX, AY, A, A);
+  } else {
+    ctx.fillStyle = C.ink; ctx.font = '700 30px "Barlow Condensed"'; ctx.textAlign = 'center';
+    ctx.fillText(name[0].toUpperCase(), AX + A / 2, AY + A / 2 + 11);
+    ctx.textAlign = 'left';
+  }
+
+  // big white title
+  ctx.fillStyle = C.white;
+  const tx = AX + A + 22;
+  const ts = fit(title, 700, 46, '"Barlow Condensed"', W - tx - PAD, 20);
+  ctx.fillText(title, tx, AY + A / 2 + ts * 0.35);
+
+  // + hearts and "<name> will appreciate this"
+  let x = PAD; const y = 178;
+  ctx.fillStyle = C.heart; ctx.font = '500 18px Rubik'; ctx.fillText('+', x, y + 6); x += 14;
+  for (let i = 0; i < hearts; i++) {
+    ctx.save(); ctx.translate(x, y - 11); ctx.scale(26 / 24, 24 / 22); ctx.fill(HEART); ctx.restore();
+    x += 32;
+  }
+  ctx.fillStyle = C.white; x += 8;
+  const line = `${name} will appreciate this`;
+  fit(line, 400, 25, 'Rubik', W - x - PAD);
+  ctx.fillText(line, x, y + 9);
+
+  // notes (one line, shrinks to fit)
+  fit(notes, 400, 25, 'Rubik', W - PAD * 2);
+  ctx.fillText(notes, PAD, 240);
+
   refreshPng();
 }
 
-['title', 'name', 'notes'].forEach(id => $(id).addEventListener('input', render));
+// Pre-render the PNG after every change, so the share sheet can open right on tap.
+let timer;
+function refreshPng() {
+  pngFile = null; $('out').hidden = true; clearTimeout(timer);
+  timer = setTimeout(() => canvas.toBlob(b => {
+    const title = $('title').value || 'mission';
+    pngFile = new File([b], (title.replace(/[^a-z0-9]+/gi, '-').toLowerCase() || 'mission') + '.png', { type: 'image/png' });
+  }, 'image/png'), 150);
+}
+
+function setPhoto(src) {
+  photo = src;
+  if (!src) { photoImg = null; draw(); return; }
+  const img = new Image();
+  img.onload = () => { if (photo === src) { photoImg = img; draw(); } };
+  img.src = src;
+}
+
+// ---- form wiring ----
+$('form').addEventListener('submit', e => e.preventDefault());
+['title', 'name', 'notes'].forEach(id => $(id).addEventListener('input', draw));
+
 $('hearts').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   hearts = +b.dataset.n;
   [...$('hearts').children].forEach(x => x.classList.toggle('on', x === b));
-  render();
+  draw();
 });
+
+$('preset').innerHTML = '<option value="">— Select a photo —</option>' +
+  PRESET_PHOTOS.map(p => `<option value="${p.src}">${p.label}</option>`).join('');
+$('preset').addEventListener('change', e => {
+  const src = e.target.value;
+  $('presetPreview').hidden = !src; if (src) $('presetPreview').src = src;
+  $('file').value = '';
+  setPhoto(src || null);
+});
+
 $('uploadBtn').onclick = () => $('file').click();
 $('file').onchange = e => {
   const f = e.target.files[0]; if (!f) return;
   const r = new FileReader();
-  r.onload = () => { photo = r.result; render(); };
+  r.onload = () => { $('preset').value = ''; $('presetPreview').hidden = true; setPhoto(r.result); };
   r.readAsDataURL(f);
 };
-$('clearBtn').onclick = () => { photo = null; $('file').value = ''; render(); };
+$('clearBtn').onclick = () => {
+  $('file').value = ''; $('preset').value = ''; $('presetPreview').hidden = true; setPhoto(null);
+};
 
-$('presets').innerHTML = PRESET_PHOTOS.map(src =>
-  `<button type="button" data-src="${src}" aria-label="Use this photo"><img src="${src}" alt=""></button>`).join('');
-$('presets').addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b) return;
-  photo = b.dataset.src; $('file').value = ''; render();
-});
-
-// ---------- PNG export (draws the card onto a canvas) ----------
-async function drawCard() {
-  await document.fonts.ready;
-  const S = 2, W = 688, pad = 24;
-  const title = $('title').value || 'Mission title';
-  const name = $('name').value.trim() || 'Someone';
-  const notes = $('notes').value;
-  const c = document.createElement('canvas');
-  const ctx = c.getContext('2d');
-
-  // wrap notes text
-  ctx.font = '400 25px Rubik';
-  const lines = [];
-  notes.split('\n').forEach(par => {
-    let line = '';
-    par.split(' ').forEach(w => {
-      const t = line ? line + ' ' + w : w;
-      if (ctx.measureText(t).width > W - pad * 2 && line) { lines.push(line); line = w; } else line = t;
-    });
-    lines.push(line);
-  });
-  const H = 214 + lines.length * 33 + 20;
-  c.width = W * S; c.height = H * S; ctx.scale(S, S);
-
-  ctx.fillStyle = '#2f354b'; ctx.fillRect(0, 0, W, H);
-  ctx.textBaseline = 'alphabetic';
-
-  // label
-  ctx.fillStyle = '#ea9ebf'; ctx.font = '700 20px "Barlow Condensed"';
-  ctx.letterSpacing = '2.4px';
-  ctx.fillText(title.toUpperCase(), pad, 48);
-  ctx.letterSpacing = '0px';
-
-  // avatar
-  const ax = pad, ay = 66, A = 72;
-  ctx.fillStyle = '#ea9ebf'; ctx.fillRect(ax, ay, A, A);
-  if (photo) {
-    const img = new Image(); img.src = photo; await img.decode();
-    const s = Math.min(img.width, img.height);
-    ctx.drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, ax, ay, A, A);
-  } else {
-    ctx.fillStyle = '#1b1f33'; ctx.font = '700 30px "Barlow Condensed"';
-    ctx.textAlign = 'center'; ctx.fillText(name[0].toUpperCase(), ax + A / 2, ay + A / 2 + 11);
-    ctx.textAlign = 'left';
-  }
-
-  // title
-  ctx.fillStyle = '#fff'; ctx.font = '700 46px "Barlow Condensed"';
-  ctx.fillText(title.toUpperCase(), ax + A + 22, ay + A / 2 + 16);
-
-  // reward row
-  let x = pad, y = 178;
-  ctx.fillStyle = '#e173a3'; ctx.font = '500 18px Rubik'; ctx.fillText('+', x, y + 6); x += 14;
-  const heart = new Path2D('M12 21.5 10.3 20C4.2 14.5 0 10.7 0 6.2 0 2.7 2.7 0 6.2 0c2 0 3.8.9 5.8 3 2-2.1 3.8-3 5.8-3C21.3 0 24 2.7 24 6.2c0 4.5-4.2 8.3-10.3 13.8z');
-  for (let i = 0; i < hearts; i++) {
-    ctx.save(); ctx.translate(x, y - 11); ctx.scale(26 / 24, 24 / 22); ctx.fill(heart); ctx.restore();
-    x += 32;
-  }
-  ctx.fillStyle = '#fff'; ctx.font = '400 25px Rubik';
-  ctx.fillText(`${name} will appreciate this`, x + 8, y + 9);
-
-  // notes
-  lines.forEach((l, i) => ctx.fillText(l, pad, 240 + i * 33));
-
-  const blob = await new Promise(r => c.toBlob(r, 'image/png'));
-  const fname = (title.replace(/[^a-z0-9]+/gi, '-').toLowerCase() || 'mission') + '.png';
-  return new File([blob], fname, { type: 'image/png' });
-}
-
-// Pre-render the image after every change, so the share sheet can open
-// right on tap (phones block sharing if the tap was too long ago).
-let pngFile = null, timer;
-function refreshPng() {
-  pngFile = null; clearTimeout(timer); $('out').hidden = true;
-  timer = setTimeout(async () => { pngFile = await drawCard(); }, 250);
-}
 const canShareFiles = () => {
   try { return !!navigator.canShare && navigator.canShare({ files: [new File([''], 'x.png', { type: 'image/png' })] }); }
   catch { return false; }
@@ -258,22 +223,21 @@ const canShareFiles = () => {
 if (canShareFiles()) $('download').textContent = 'Save / Share image';
 
 $('download').onclick = async () => {
-  const file = pngFile || await drawCard();
+  const file = pngFile || await new Promise(r => canvas.toBlob(b => r(new File([b], 'mission.png', { type: 'image/png' }))));
   if (canShareFiles()) {
     try { await navigator.share({ files: [file] }); return; }
     catch (e) { if (e.name === 'AbortError') return; }
   }
   const url = URL.createObjectURL(file);
-  try {
-    const a = document.createElement('a');
-    a.download = file.name; a.href = url; a.click();
-  } catch {}
-  // Always show the image too: some browsers and embedded viewers block downloads.
+  try { const a = document.createElement('a'); a.download = file.name; a.href = url; a.click(); } catch {}
+  // Also show the image: some browsers block downloads.
   $('outImg').src = url; $('out').hidden = false;
   $('out').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 };
 
-render();
+draw();
+loadFonts().then(draw);
+}
 </script>
 </body>
 </html>
