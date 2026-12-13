@@ -32,3 +32,4 @@ input[type=file] { display: none; }
 #out p { margin: 4px 0 8px; font-size: 14px; color: #c8cbe0; }
 #out img { width: 100%; display: block; }
 [hidden] { display: none !important; }
+header .group { font-family: "Barlow Condensed", sans-serif; font-weight: 700; color: var(--pink); font-size: 18px; letter-spacing: 0.06em; margin-bottom: 2px; }

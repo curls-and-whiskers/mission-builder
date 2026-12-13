@@ -4,10 +4,12 @@
 const CONFIG = window.MISSION_CONFIG || {};
 const PRESET_PHOTOS = CONFIG.vips || [];
 const PINNED_LAST = CONFIG.pinnedLast || [];
+const $id = id => document.getElementById(id);
 const FLAME = new URL('flame-heart.png', document.currentScript.src).href;
 
 document.body.innerHTML = `
 <header>
+  <div class="group" id="group" hidden></div>
   <h1>Mission Builder</h1>
   <p>Fill in the fields to generate a mission. Screenshot and send to someone who needs a nudge!</p>
 </header>
@@ -47,6 +49,7 @@ document.body.innerHTML = `
   </div>
 </form>
 `;
+if (CONFIG.group) { $id('group').textContent = CONFIG.group; $id('group').hidden = false; }
 if (!PRESET_PHOTOS.length) {
   document.getElementById('vipBlock').hidden = true;
   document.getElementById('uploadLabel').textContent = 'Upload a photo';

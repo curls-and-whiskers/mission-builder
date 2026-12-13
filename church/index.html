@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mission Builder</title>
+<title>Mission Builder · Church of Women’s Wrongs</title>
 <meta name="claude:search" content="A maker for small mission cards: type who it is for, a mission title and notes, pick one to three hearts or a flaming heart, and the card updates live in a dark navy and pink style. The icon shows the first letter of the name, an uploaded photo, or a VIP photo from a dropdown. The finished card can be saved or shared as an image.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,13 +14,19 @@
 <script>
 // ---- This page's VIP photos: put image files in this folder's photos/ and list them here ----
 // label = what shows in the dropdown. The list is sorted A–Z automatically.
-// While the list is empty, the VIP dropdown is hidden.
 window.MISSION_CONFIG = {
+  group: 'Church of Women’s Wrongs',
   vips: [
-    // { label: 'Name', src: 'photos/name.jpg' },
+    { label: 'Emma', src: 'photos/emma.jpg' },
+    { label: 'Hannah', src: 'photos/hannah.jpg' },
+    { label: 'Kaylah', src: 'photos/kaylah.jpg' },
+    { label: 'Lily', src: 'photos/lily.jpg' },
+    { label: 'Sisters', src: 'photos/sisters.png' },
+    { label: 'The Crew', src: 'photos/the-crew.jpg' },
+    { label: 'Tired Hannah', src: 'photos/tired-hannah.jpg' },
   ],
   // These always go at the bottom of the dropdown, in this order:
-  pinnedLast: [],
+  pinnedLast: ['Sisters', 'Tired Hannah'],
 };
 </script>
 <script src="../shared/app.js"></script>
